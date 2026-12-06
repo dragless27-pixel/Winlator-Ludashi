@@ -189,26 +189,39 @@ internal val WinlatorTypography = Typography(
     labelLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 20.sp)
 )
 
-internal val WinlatorShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp), small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp), large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(22.dp)
-)
+internal fun winlatorShapes(round: Boolean): Shapes = if (round) {
+    Shapes(
+        extraSmall = RoundedCornerShape(10.dp), small = RoundedCornerShape(14.dp),
+        medium = RoundedCornerShape(20.dp), large = RoundedCornerShape(26.dp),
+        extraLarge = RoundedCornerShape(32.dp)
+    )
+} else {
+    Shapes(
+        extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp),
+        medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(20.dp),
+        extraLarge = RoundedCornerShape(26.dp)
+    )
+}
+
+internal val WinlatorShapes = winlatorShapes(false)
 
 @Composable
 fun WinlatorTheme(content: @Composable () -> Unit) {
     com.winlator.cmod.ui.UiStrings.install(LocalContext.current)
     val theme = WinlatorThemeManager.currentTheme()
-    val colors = winlatorColorScheme(theme)
+    val personalization = WinZPersonalization.current()
+    val colors = withAccent(winlatorColorScheme(theme), personalization.accent)
     ConfigureComposeHostFocus()
     HideSystemBars(theme)
     ApplyLegacyChrome(colors)
-    MaterialTheme(colorScheme = colors, typography = WinlatorTypography, shapes = WinlatorShapes) {
-        Surface(
-            color = MaterialTheme.colorScheme.background,
-            contentColor = MaterialTheme.colorScheme.onBackground
-        ) {
-            key(LocalConfiguration.current.locales.toLanguageTags()) { content() }
+    androidx.compose.runtime.CompositionLocalProvider(LocalGlassStrength provides personalization.glass) {
+        MaterialTheme(colorScheme = colors, typography = WinlatorTypography, shapes = winlatorShapes(personalization.roundCorners)) {
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+                contentColor = MaterialTheme.colorScheme.onBackground
+            ) {
+                key(LocalConfiguration.current.locales.toLanguageTags()) { content() }
+            }
         }
     }
 }

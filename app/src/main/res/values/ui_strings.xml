@@ -312,4 +312,11 @@
   <string name="ui_preset_shortcut_imported">"Shortcut imported"</string>
   <string name="ui_displayx_backend">"Backend DisplayX"</string>
   <string name="ui_dynamic_range">"Dynamic range"</string>
+  <string name="ui_personalization">"Personalization"</string>
+  <string name="ui_accent_color">"Accent color"</string>
+  <string name="ui_glass_effects">"Liquid glass"</string>
+  <string name="ui_glass_off">"Off"</string>
+  <string name="ui_glass_soft">"Soft"</string>
+  <string name="ui_glass_strong">"Strong"</string>
+  <string name="ui_round_corners">"Extra rounded corners"</string>
 </resources>

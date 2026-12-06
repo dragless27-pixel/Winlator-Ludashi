@@ -216,7 +216,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.winlator.cmod"
+        applicationId "com.ludashi.benchmark"
         minSdkVersion 28
         // We’re preserving Winlator’s request to keep targetSdkVersion at 28
         targetSdkVersion 28
@@ -264,7 +264,7 @@ android {
             storeFile file(System.getenv("LUDASHI_KEYSTORE_PATH") ?: "missing-upstream-signing.p12")
             storeType "PKCS12"
             storePassword System.getenv("LUDASHI_STORE_PASSWORD") ?: ""
-            keyAlias "upstream"
+            keyAlias "imbahub"
             keyPassword System.getenv("LUDASHI_STORE_PASSWORD") ?: ""
         }
     }

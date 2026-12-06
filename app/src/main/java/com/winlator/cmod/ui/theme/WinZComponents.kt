@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
 
 // Motion and component geometry adapted from teldommm/WinLite. Ludashi's six palettes
 // remain the source of every control colour; no fixed WinLite blue is introduced.
@@ -25,9 +26,55 @@ import androidx.compose.foundation.verticalScroll
 @Composable fun sidebarCardFillColor(): Color = MaterialTheme.colorScheme.surfaceVariant
 @Composable fun sidebarRailHighlightColor(): Color = MaterialTheme.colorScheme.primaryContainer
 @Composable fun accentSwitchColors() = SwitchDefaults.colors()
+
+/** Liquid-glass card fill: translucent surface that lets the backdrop gradient glow through. */
+@Composable fun glassCardColor(): Color {
+    val strength = LocalGlassStrength.current
+    val surface = MaterialTheme.colorScheme.surface
+    return when (strength) {
+        WinZGlass.OFF -> surface
+        WinZGlass.SOFT -> surface.copy(alpha = 0.82f)
+        WinZGlass.STRONG -> surface.copy(alpha = 0.58f)
+    }
+}
+
+/** Specular hairline that gives glass surfaces their edge highlight. */
+@Composable fun glassBorderColor(): Color {
+    val strength = LocalGlassStrength.current
+    val onSurface = MaterialTheme.colorScheme.onSurface
+    return when (strength) {
+        WinZGlass.OFF -> MaterialTheme.colorScheme.outlineVariant
+        WinZGlass.SOFT -> onSurface.copy(alpha = 0.13f)
+        WinZGlass.STRONG -> onSurface.copy(alpha = 0.22f)
+    }
+}
+
+/** Top sheen painted over a glass card, imitating the light refraction of liquid glass. */
+@Composable fun Modifier.glassSheen(): Modifier {
+    val strength = LocalGlassStrength.current
+    if (strength == WinZGlass.OFF) return this
+    val top = if (strength == WinZGlass.STRONG) 0.10f else 0.05f
+    return this.background(
+        androidx.compose.ui.graphics.Brush.verticalGradient(
+            0f to Color.White.copy(alpha = top),
+            0.55f to Color.Transparent
+        )
+    )
+}
+
 @Composable fun WinZOverlayTheme(content: @Composable () -> Unit) {
     com.winlator.cmod.ui.UiStrings.install(androidx.compose.ui.platform.LocalContext.current)
-    MaterialTheme(colorScheme = winlatorColorScheme(WinlatorThemeManager.currentTheme()), typography = WinlatorTypography, shapes = WinlatorShapes, content = content)
+    val theme = WinlatorThemeManager.currentTheme()
+    val personalization = WinZPersonalization.current()
+    val colors = withAccent(winlatorColorScheme(theme), personalization.accent)
+    androidx.compose.runtime.CompositionLocalProvider(LocalGlassStrength provides personalization.glass) {
+        MaterialTheme(
+            colorScheme = colors,
+            typography = WinlatorTypography,
+            shapes = winlatorShapes(personalization.roundCorners),
+            content = content
+        )
+    }
 }
 object WinZShapes {
     val ExtraSmall = androidx.compose.foundation.shape.RoundedCornerShape(4.dp)
@@ -47,9 +94,9 @@ val DialogScrimColor = Color.Black.copy(alpha = 0.5f)
     val alpha by animateFloatAsState(if (entered) 1f else 0f, WinZMotion.enter(160), label = "dialogAlpha")
     val scale by animateFloatAsState(if (entered) 1f else .96f, WinZMotion.enter(160), label = "dialogScale")
     Surface(modifier.widthIn(max = if (isCompactDialogHeight()) 560.dp else 420.dp).graphicsLayer { this.alpha = alpha; scaleX = scale; scaleY = scale },
-        shape = WinZShapes.Large, color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, hairlineColor())) {
-        Column(Modifier.padding(20.dp), content = content)
+        shape = MaterialTheme.shapes.large, color = glassCardColor(),
+        border = BorderStroke(1.dp, glassBorderColor())) {
+        Column(Modifier.glassSheen().padding(20.dp), content = content)
     }
 }
 

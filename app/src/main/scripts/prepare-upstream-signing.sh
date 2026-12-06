@@ -17,7 +17,7 @@ else
         signing_pass=$(openssl rand -hex 24)
         echo "::add-mask::$signing_pass"
         keytool -genkeypair -noprompt -storetype PKCS12 -keystore "$sign_dir/upstream.p12" \
-            -alias upstream -keyalg RSA -keysize 3072 -validity 10000 \
+            -alias imbahub -keyalg RSA -keysize 3072 -validity 10000 \
             -dname 'CN=Winlator Ludashi Upstream' -storepass "$signing_pass" -keypass "$signing_pass"
         printf '%s' "$signing_pass" > "$sign_dir/password.txt"
         gh release create upstream-signing --repo "$GITHUB_REPOSITORY" --draft \
@@ -31,7 +31,7 @@ else
     LUDASHI_STORE_PASSWORD=$(cat "$sign_dir/password.txt")
 fi
 echo "::add-mask::$LUDASHI_STORE_PASSWORD"
-keytool -list -keystore "$sign_dir/upstream.p12" -storepass "$LUDASHI_STORE_PASSWORD" -alias upstream >/dev/null
+keytool -list -keystore "$sign_dir/upstream.p12" -storepass "$LUDASHI_STORE_PASSWORD" -alias imbahub >/dev/null
 {
     echo "LUDASHI_KEYSTORE_PATH=$sign_dir/upstream.p12"
     echo "LUDASHI_STORE_PASSWORD=$LUDASHI_STORE_PASSWORD"

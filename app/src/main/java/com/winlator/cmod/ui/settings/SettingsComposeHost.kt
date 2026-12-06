@@ -90,6 +90,10 @@ import com.winlator.cmod.R
 import com.winlator.cmod.ui.LandscapeMainNavigation
 import com.winlator.cmod.ui.theme.WinZTheme
 import com.winlator.cmod.ui.theme.WinlatorThemePreferenceCard
+import com.winlator.cmod.ui.theme.WinZPersonalizationCard
+import com.winlator.cmod.ui.theme.glassBorderColor
+import com.winlator.cmod.ui.theme.glassCardColor
+import com.winlator.cmod.ui.theme.glassSheen
 import kotlin.math.roundToInt
 
 @Immutable
@@ -240,6 +244,8 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
             item("appearance-title") { SectionTitle(uiStr(R.string.ui_appearance)) }
             item("theme") { WinlatorThemePreferenceCard() }
             item("language") { GroupCard { AppLanguagePreference() } }
+            item("personalization-title") { SectionTitle(uiStr(R.string.ui_personalization)) }
+            item("personalization") { WinZPersonalizationCard() }
 
             item("stores") {
                 NavigationRow(Icons.Outlined.Storefront, uiStr(R.string.steam_ui_stores), null) {
@@ -404,10 +410,10 @@ private fun SectionTitle(text: String) {
 private fun GroupCard(content: @Composable () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) { Column { content() } }
+        shape = MaterialTheme.shapes.medium,
+        color = glassCardColor(),
+        border = BorderStroke(1.dp, glassBorderColor())
+    ) { Column(Modifier.glassSheen()) { content() } }
 }
 
 @Composable
@@ -420,9 +426,9 @@ private fun NavigationRow(icon: ImageVector, title: String, subtitle: String?, o
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        shape = MaterialTheme.shapes.medium,
+        color = glassCardColor(),
+        border = BorderStroke(1.dp, glassBorderColor())
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             SmallIcon(icon)
