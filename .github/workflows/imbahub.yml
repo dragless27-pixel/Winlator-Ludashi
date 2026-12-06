@@ -67,6 +67,11 @@ jobs:
           mkdir -p app/src/main/jniLibs/arm64-v8a
           cp "$LAYER" app/src/main/jniLibs/arm64-v8a/libVkLayer_khronos_validation.so
 
+      - name: Install Rust Android target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
       - name: Verify bundled Steam launcher
         run: bash .github/scripts/prepare-steam-launcher.sh
 
